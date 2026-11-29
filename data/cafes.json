@@ -1,0 +1,24 @@
+[
+  {
+    "id": "cafes-01",
+    "name": "Sample cafe \u2014 slow afternoon",
+    "description": "Illustrative placeholder; replace before sharing.",
+    "image": null,
+    "imageAlt": "",
+    "district": null,
+    "address": null,
+    "priceNote": null,
+    "url": null
+  },
+  {
+    "id": "cafes-02",
+    "name": "Sample cafe \u2014 little reading nook",
+    "description": "Illustrative placeholder; replace before sharing.",
+    "image": null,
+    "imageAlt": "",
+    "district": null,
+    "address": null,
+    "priceNote": null,
+    "url": null
+  }
+]
