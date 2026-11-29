@@ -20,5 +20,60 @@
     "address": null,
     "priceNote": null,
     "url": null
+  },
+  {
+    "id": "cafes-03",
+    "name": "OKKIO",
+    "description": "Specialty coffee & distinct architectural spaces across Saigon (vintage apartments, French villa roastery, Bauhaus style).",
+    "image": null,
+    "imageAlt": "",
+    "district": "District 1, District 3, Th\u1ee7 \u0110\u1ee9c, B\u00ecnh Th\u1ea1nh",
+    "address": null,
+    "priceNote": null,
+    "url": null
+  },
+  {
+    "id": "cafes-04",
+    "name": "THE LITTLE BEAN",
+    "description": "Rustic, plant-filled cozy specialty coffee spot for quiet hangouts.",
+    "image": null,
+    "imageAlt": "",
+    "district": "District 3, District 10",
+    "address": null,
+    "priceNote": null,
+    "url": null
+  },
+  {
+    "id": "cafes-05",
+    "name": "THE RUNNING BEAN",
+    "description": "Modern specialty coffee and all-day brunch cafe with vibrant interiors.",
+    "image": null,
+    "imageAlt": "",
+    "district": "District 1, Ph\u00fa Nhu\u1eadn",
+    "address": null,
+    "priceNote": null,
+    "url": null
+  },
+  {
+    "id": "cafes-06",
+    "name": "OLLINS",
+    "description": "Minimalist Scandinavian-inspired cafe with garden courtyard and hand-brewed coffee.",
+    "image": null,
+    "imageAlt": "",
+    "district": "District 1, Th\u1ea3o \u0110i\u1ec1n (Th\u1ee7 \u0110\u1ee9c)",
+    "address": null,
+    "priceNote": null,
+    "url": null
+  },
+  {
+    "id": "cafes-07",
+    "name": "WEGO",
+    "description": "Sleek minimalist glass-house coffee shop popular for quiet catch-ups and work.",
+    "image": null,
+    "imageAlt": "",
+    "district": "District 3, District 7, T\u00e2n B\u00ecnh, Th\u1ea3o \u0110i\u1ec1n",
+    "address": null,
+    "priceNote": null,
+    "url": null
   }
 ]

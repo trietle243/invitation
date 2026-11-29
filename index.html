@@ -1,22 +1,333 @@
 <!doctype html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#eff1f5">
-<meta name="description" content="Four little decisions and a day together. A playful notebook invitation.">
-<title>our_date.ipynb</title><link rel="stylesheet" href="./css/styles.css">
-<script type="module" src="./js/app.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#dce0e8">
+  <meta name="description"
+    content="vatim.ipynb — Four little decisions and a day together in a JupyterLab-style notebook.">
+  <title>vatim.ipynb — JupyterLab</title>
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23F37626' d='M12.328 4.853c3.769 0 7.06 1.38 8.768 3.424a9.363 9.363 0 0 0-3.393-4.547 9.238 9.238 0 0 0-5.377-1.728A9.238 9.238 0 0 0 6.95 3.73a9.363 9.363 0 0 0-3.394 4.547c1.713-2.04 5.004-3.424 8.772-3.424zm.001 13.295c-3.768 0-7.06-1.381-8.768-3.425a9.363 9.363 0 0 0 3.394 4.547A9.238 9.238 0 0 0 12.33 21a9.238 9.238 0 0 0 5.377-1.729 9.363 9.363 0 0 0 3.393-4.547c-1.712 2.044-5.003 3.425-8.772 3.425Z'/%3E%3Cpath fill='%23767677' d='M7.157 22.201A1.784 1.799 0 0 1 5.374 24a1.784 1.799 0 0 1-1.784-1.799 1.784 1.799 0 0 1 1.784-1.799 1.783 1.799 0 0 1 1.783 1.799z'/%3E%3Cpath fill='%239E9E9E' d='M20.582 1.427a1.415 1.427 0 0 1-1.415 1.428 1.415 1.427 0 0 1-1.416-1.428A1.415 1.427 0 0 1 19.167 0a1.415 1.427 0 0 1 1.415 1.427z'/%3E%3Cpath fill='%23616262' d='M4.992 3.336A1.047 1.056 0 0 1 3.946 4.39a1.047 1.056 0 0 1-1.047-1.055A1.047 1.056 0 0 1 3.946 2.28a1.047 1.056 0 0 1 1.046 1.056z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./css/styles.css">
+  <script type="module" src="./js/app.js"></script>
 </head>
+
 <body>
-<header class="topbar"><div class="header-inner"><a class="brand" href="#opening"><span class="notebook-icon" aria-hidden="true">▤</span><span id="notebook-name">our_date.ipynb</span></a><span class="kernel"><span class="dot"></span> Python 3</span></div></header>
-<main id="notebook">
-<div class="toolbar"><span>NOTEBOOK / A LITTLE EXPERIMENT</span><button id="restart" class="quiet" hidden>↻ Restart kernel</button></div>
-<div class="progress-line"><span id="progress">0 / 4 cells completed</span><span id="kernel-status">Initializing kernel…</span></div>
-<div class="progress-track" aria-hidden="true"><div id="progress-fill"></div></div>
-<p id="preview" class="preview" hidden>PREVIEW · Sample venues and activities. Replace before sharing.</p>
-<section id="opening" class="intro"><span class="eyebrow">a notebook for two</span><h1 id="title">Finding our perfect date ♡</h1><p>An experiment conducted by two humans.</p><p>No training data. No complicated models.<br>Just four little decisions and a day together.</p><p>Ready to find out where this experiment takes us?</p><div class="actions"><button id="start" disabled>Let's go →</button><button id="postpone" class="quiet">Maybe another day</button></div><div id="postpone-note" hidden><p>No rush. Good experiments can wait for the right day. ♡</p><button id="return" class="secondary">Back to the notebook</button></div></section>
-<div id="load-error" role="alert" hidden><p>Could not load the notebook data.</p><button id="retry">Try again</button></div>
-<div id="cells"></div><section id="result" hidden></section>
-<footer><span>us.ipynb</span><span># TODO: make a lovely memory together.</span></footer>
-</main><p id="status" class="sr-only" role="status" aria-live="polite"></p>
-</body></html>
+  <div class="jp-App">
+    <header class="jp-MenuBar" role="banner">
+      <div class="jp-Logo" title="JupyterLab">
+        <svg viewBox="0 0 24 24" width="18" height="18" role="img" aria-label="JupyterLab logo">
+          <path fill="#F37626"
+            d="M12.328 4.853c3.769 0 7.06 1.38 8.768 3.424a9.363 9.363 0 0 0-3.393-4.547 9.238 9.238 0 0 0-5.377-1.728A9.238 9.238 0 0 0 6.95 3.73a9.363 9.363 0 0 0-3.394 4.547c1.713-2.04 5.004-3.424 8.772-3.424zm.001 13.295c-3.768 0-7.06-1.381-8.768-3.425a9.363 9.363 0 0 0 3.394 4.547A9.238 9.238 0 0 0 12.33 21a9.238 9.238 0 0 0 5.377-1.729 9.363 9.363 0 0 0 3.393-4.547c-1.712 2.044-5.003 3.425-8.772 3.425Z" />
+          <path fill="#767677"
+            d="M7.157 22.201A1.784 1.799 0 0 1 5.374 24a1.784 1.799 0 0 1-1.784-1.799 1.784 1.799 0 0 1 1.784-1.799 1.783 1.799 0 0 1 1.783 1.799z" />
+          <path fill="#9E9E9E"
+            d="M20.582 1.427a1.415 1.427 0 0 1-1.415 1.428 1.415 1.427 0 0 1-1.416-1.428A1.415 1.427 0 0 1 19.167 0a1.415 1.427 0 0 1 1.415 1.427z" />
+          <path fill="#616262"
+            d="M4.992 3.336A1.047 1.056 0 0 1 3.946 4.39a1.047 1.056 0 0 1-1.047-1.055A1.047 1.056 0 0 1 3.946 2.28a1.047 1.056 0 0 1 1.046 1.056z" />
+        </svg>
+      </div>
+      <nav class="jp-Menus" aria-label="Application menu">
+        <div class="jp-MenuGroup">
+          <button type="button" class="jp-MenuTrigger" aria-haspopup="menu" aria-expanded="false"
+            data-menu="file">File</button>
+          <div class="jp-MenuDropdown" role="menu" data-menu-panel="file" hidden>
+            <button type="button" role="menuitem" data-action="open-notebook">Open vatim.ipynb</button>
+            <button type="button" role="menuitem" data-action="open-readme">View README.md</button>
+            <hr>
+            <button type="button" role="menuitem" data-action="restart">Restart SQL Kernel…</button>
+            <button type="button" role="menuitem" data-action="reset-plan">Reset Date Plan…</button>
+          </div>
+        </div>
+        <div class="jp-MenuGroup">
+          <button type="button" class="jp-MenuTrigger" aria-haspopup="menu" aria-expanded="false"
+            data-menu="view">View</button>
+          <div class="jp-MenuDropdown" role="menu" data-menu-panel="view" hidden>
+            <button type="button" role="menuitem" data-action="toggle-sidebar">Toggle Left Sidebar</button>
+            <button type="button" role="menuitem" data-action="focus-notebook">Focus Notebook</button>
+          </div>
+        </div>
+        <div class="jp-MenuGroup">
+          <button type="button" class="jp-MenuTrigger" aria-haspopup="menu" aria-expanded="false"
+            data-menu="run">Run</button>
+          <div class="jp-MenuDropdown" role="menu" data-menu-panel="run" hidden>
+            <button type="button" role="menuitem" data-action="run-active">Run Active Cell</button>
+          </div>
+        </div>
+        <div class="jp-MenuGroup">
+          <button type="button" class="jp-MenuTrigger" aria-haspopup="menu" aria-expanded="false"
+            data-menu="kernel">Kernel</button>
+          <div class="jp-MenuDropdown" role="menu" data-menu-panel="kernel" hidden>
+            <button type="button" role="menuitem" data-action="restart">Restart SQL Kernel…</button>
+            <button type="button" role="menuitem" data-action="reset-plan">Reset Date Plan…</button>
+            <button type="button" role="menuitem" data-action="show-kernels">Show Kernel Session</button>
+          </div>
+        </div>
+        <div class="jp-MenuGroup">
+          <button type="button" class="jp-MenuTrigger" aria-haspopup="menu" aria-expanded="false"
+            data-menu="help">Help</button>
+          <div class="jp-MenuDropdown" role="menu" data-menu-panel="help" hidden>
+            <button type="button" role="menuitem" data-action="open-readme">About vatim.ipynb</button>
+          </div>
+        </div>
+      </nav>
+      <div class="jp-MenuRight">
+        <span id="preview" class="jp-PreviewBadge" hidden title="Sample placeholder records in data/*.json">Sample
+          data</span>
+      </div>
+    </header>
+
+    <div class="jp-Workspace">
+      <nav class="jp-ActivityBar" aria-label="Left sidebar panels">
+        <button type="button" class="jp-ActivityBtn is-active" data-sidebar-tab="files" aria-label="File Browser"
+          aria-pressed="true" title="File Browser">
+          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"
+            aria-hidden="true">
+            <path
+              d="M2.5 5.5A1.5 1.5 0 0 1 4 4h4l1.6 1.8H16A1.5 1.5 0 0 1 17.5 7.3v7.2A1.5 1.5 0 0 1 16 16H4a1.5 1.5 0 0 1-1.5-1.5V5.5Z" />
+          </svg>
+        </button>
+        <button type="button" class="jp-ActivityBtn" data-sidebar-tab="sessions"
+          aria-label="Running Terminals and Kernels" aria-pressed="false" title="Running Kernels">
+          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"
+            aria-hidden="true">
+            <circle cx="10" cy="10" r="6.5" />
+            <path d="M8.5 7.2 13 10l-4.5 2.8V7.2Z" fill="currentColor" stroke="none" />
+          </svg>
+        </button>
+        <button type="button" class="jp-ActivityBtn" data-sidebar-tab="toc" aria-label="Table of Contents"
+          aria-pressed="false" title="Table of Contents">
+          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"
+            aria-hidden="true">
+            <path d="M4 5.5h12M4 10h9M4 14.5h11" />
+          </svg>
+        </button>
+      </nav>
+
+      <div id="sidebar-backdrop" class="jp-Backdrop" hidden></div>
+
+      <aside id="sidebar" class="jp-SidePanel" aria-label="Sidebar panel">
+        <div class="jp-SideHeader">
+          <span id="sidebar-title">FILE BROWSER</span>
+          <button type="button" id="close-sidebar" class="jp-IconBtn" aria-label="Collapse sidebar"
+            title="Collapse sidebar">‹</button>
+        </div>
+
+        <div id="panel-files" class="jp-SideBody">
+          <div class="jp-Breadcrumbs" aria-label="Current directory">
+            <span>/</span>
+            <span class="jp-CrumbRoot">vatim.ipynb</span>
+            <span>/</span>
+          </div>
+          <div class="jp-DirHeader" aria-hidden="true">
+            <span>Name</span>
+          </div>
+          <ul class="jp-FileTree" role="tree" aria-label="Project files">
+            <li role="treeitem" aria-expanded="true">
+              <button type="button" class="jp-TreeItem jp-FolderToggle" id="folder-data" aria-expanded="true">
+                <span class="jp-Caret" aria-hidden="true">▾</span>
+                <span class="jp-FileGlyph jp-GlyphFolder" aria-hidden="true">▸</span>
+                <span>data</span>
+              </button>
+              <ul id="folder-data-list" class="jp-FileSubtree" role="group">
+                <li role="treeitem"><button type="button" class="jp-TreeItem"
+                    data-open-file="data/activities.json"><span class="jp-FileGlyph jp-GlyphJson"
+                      aria-hidden="true">{}</span><span>activities.json</span></button></li>
+                <li role="treeitem"><button type="button" class="jp-TreeItem" data-open-file="data/cafes.json"><span
+                      class="jp-FileGlyph jp-GlyphJson" aria-hidden="true">{}</span><span>cafes.json</span></button>
+                </li>
+                <li role="treeitem"><button type="button" class="jp-TreeItem" data-open-file="data/config.json"><span
+                      class="jp-FileGlyph jp-GlyphJson" aria-hidden="true">{}</span><span>config.json</span></button>
+                </li>
+                <li role="treeitem"><button type="button" class="jp-TreeItem"
+                    data-open-file="data/restaurants.json"><span class="jp-FileGlyph jp-GlyphJson"
+                      aria-hidden="true">{}</span><span>restaurants.json</span></button></li>
+              </ul>
+            </li>
+            <li role="treeitem">
+              <button type="button" class="jp-TreeItem is-selected" data-open-file="vatim.ipynb">
+                <span class="jp-FileGlyph jp-GlyphNb" aria-hidden="true"><svg viewBox="0 0 22 22" width="14"
+                    height="14">
+                    <g fill="#EF6C00">
+                      <path d="M18.7 3.3v15.4H3.3V3.3h15.4m1.5-1.5H1.8v18.3h18.3l.1-18.3z" />
+                      <path d="M16.5 16.5l-5.4-4.3-5.6 4.3v-11h11z" />
+                    </g>
+                  </svg></span>
+                <span id="sidebar-notebook-name">vatim.ipynb</span>
+                <span class="jp-DotMini" aria-hidden="true"></span>
+              </button>
+            </li>
+            <li role="treeitem">
+              <button type="button" class="jp-TreeItem" data-open-file="README.md">
+                <span class="jp-FileGlyph jp-GlyphMd" aria-hidden="true">M↓</span>
+                <span>README.md</span>
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <div id="panel-sessions" class="jp-SideBody" hidden>
+          <div class="jp-SideSectionTitle">KERNELS</div>
+          <div class="jp-SessionCard">
+            <div class="jp-SessionRow">
+              <span class="jp-KernelDot" aria-hidden="true"></span>
+              <span id="session-name">vatim.ipynb</span>
+            </div>
+            <div class="jp-SessionMeta" id="session-meta">SQLite WASM (read-only) · 0 / 4</div>
+            <div class="jp-SessionBtns">
+              <button type="button" class="jp-SmallBtn" id="session-restart">Restart Kernel</button>
+              <button type="button" class="jp-SmallBtn" id="session-reset">Reset Plan</button>
+            </div>
+          </div>
+          <div class="jp-SideNote">In-browser SQLite WASM (sql.js) inside an isolated Web Worker. No server or external
+            tracking.</div>
+        </div>
+
+        <div id="panel-toc" class="jp-SideBody" hidden>
+          <div class="jp-SideSectionTitle">NOTEBOOK OUTLINE</div>
+          <ol id="toc-list" class="jp-TocList"></ol>
+        </div>
+      </aside>
+
+      <div class="jp-MainArea">
+        <div class="jp-TabBar">
+          <div class="jp-Tabs" role="tablist" aria-label="Open documents">
+            <button type="button" role="tab" id="tab-notebook" class="jp-Tab is-active" aria-selected="true"
+              data-tab="notebook">
+              <span class="jp-FileGlyph jp-GlyphNb" aria-hidden="true"><svg viewBox="0 0 22 22" width="14" height="14">
+                  <g fill="#EF6C00">
+                    <path d="M18.7 3.3v15.4H3.3V3.3h15.4m1.5-1.5H1.8v18.3h18.3l.1-18.3z" />
+                    <path d="M16.5 16.5l-5.4-4.3-5.6 4.3v-11h11z" />
+                  </g>
+                </svg></span>
+              <span id="notebook-name">vatim.ipynb</span>
+            </button>
+            <div id="tab-preview-wrap" class="jp-TabWrap" hidden>
+              <button type="button" role="tab" id="tab-preview" class="jp-Tab" aria-selected="false" data-tab="preview">
+                <span class="jp-FileGlyph jp-GlyphMd" aria-hidden="true">▤</span>
+                <span id="tab-preview-name">README.md</span>
+              </button>
+              <button type="button" id="tab-preview-close" class="jp-TabClose" aria-label="Close document">×</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="jp-Toolbar" role="toolbar" aria-label="Notebook toolbar">
+          <div class="jp-ToolbarLeft">
+            <button type="button" id="toggle-sidebar" class="jp-ToolBtn" aria-label="Toggle file browser"
+              aria-controls="sidebar" aria-expanded="true" title="Toggle sidebar">
+              <svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5"
+                aria-hidden="true">
+                <rect x="2.5" y="3" width="13" height="12" rx="1.5" />
+                <path d="M6.5 3v12" />
+              </svg>
+              <span class="jp-HideMobile">Files</span>
+            </button>
+            <span class="jp-ToolSep" aria-hidden="true"></span>
+            <button type="button" id="toolbar-run" class="jp-ToolBtn" title="Run active cell">
+              <span aria-hidden="true">▶</span>
+              <span>Run</span>
+            </button>
+            <button type="button" id="restart" class="jp-ToolBtn"
+              title="Restart SQL kernel (rebuilds database, keeps confirmed choices)">
+              <span aria-hidden="true">↻</span>
+              <span>Restart</span>
+            </button>
+            <button type="button" id="reset-plan" class="jp-ToolBtn jp-HideSmall" title="Reset entire date plan">
+              <span aria-hidden="true">⌫</span>
+              <span>Reset</span>
+            </button>
+            <span class="jp-ToolSep jp-HideSmall" aria-hidden="true"></span>
+            <span id="cell-type-badge" class="jp-CellTypeBadge jp-HideSmall">Markdown</span>
+          </div>
+          <div class="jp-ToolbarRight">
+            <label class="jp-LimitLabel jp-HideSmall" for="display-limit">Limit:</label>
+            <select id="display-limit" class="jp-LimitSelect jp-HideSmall" aria-label="Output display row limit">
+              <option value="25">25</option>
+              <option value="50" selected>50</option>
+              <option value="100">100</option>
+              <option value="200">200</option>
+            </select>
+            <span class="jp-ToolSep jp-HideSmall" aria-hidden="true"></span>
+            <span id="progress" class="jp-ProgressLabel">0 / 4 cells completed</span>
+            <div class="jp-ProgressTrack" aria-hidden="true">
+              <div id="progress-fill"></div>
+            </div>
+            <span class="jp-ToolSep jp-HideMobile" aria-hidden="true"></span>
+            <div class="jp-KernelBadge jp-HideMobile" title="SQLite WebAssembly (sql.js, read-only)">
+              <span class="jp-KernelName">SQLite (sql.js)</span>
+              <span class="jp-KernelDot" id="kernel-dot" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
+
+        <main id="notebook" class="jp-Notebook">
+          <div id="load-error" class="jp-Alert" role="alert" hidden>
+            <p>Could not load the notebook data.</p>
+            <button type="button" id="retry">Try again</button>
+          </div>
+
+          <section id="opening" class="jp-Cell jp-MarkdownCell is-active" aria-label="Notebook introduction">
+            <div class="jp-CellIndicator" aria-hidden="true"></div>
+            <div class="jp-CellRow">
+              <div class="jp-Prompt jp-PromptMd" aria-hidden="true"></div>
+              <div class="jp-MarkdownBody">
+                <h1 id="title">Finding our perfect date</h1>
+                <p><strong>Welcome to Exploratory Date (hehe wordplay) Analysis.</strong></p>
+                <p>You have access to four datasets, an SQL environment, and one research partner.</p>
+                <p>Your objective is simple: plan a lovely day for the two of us.</p>
+                <p class="jp-MdMuted">Happy querying.</p>
+                <div class="actions">
+                  <button type="button" id="start" disabled>Let's go →</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="env-setup" class="jp-Cell jp-EnvCell" aria-label="Environment setup" hidden>
+            <div class="jp-CellIndicator" aria-hidden="true"></div>
+            <div class="jp-CellRow">
+              <div class="jp-Prompt" aria-hidden="true">[0]:</div>
+              <div class="jp-EnvBody">
+                <div class="jp-EnvTitle">Environment setup · SQLite WASM (read-only)</div>
+                <pre id="env-log" class="jp-EnvLog"></pre>
+              </div>
+            </div>
+          </section>
+
+          <div id="cells"></div>
+          <section id="result" hidden></section>
+        </main>
+
+        <section id="file-viewer" class="jp-FileViewer" aria-label="Document preview" hidden>
+          <div class="jp-FileViewerHeader">
+            <strong id="file-viewer-path">README.md</strong>
+            <span class="jp-FileViewerMeta">Read-only preview</span>
+          </div>
+          <pre id="file-viewer-content" class="jp-FileViewerPre"></pre>
+        </section>
+      </div>
+    </div>
+
+    <footer class="jp-StatusBar">
+      <div class="jp-StatusLeft">
+        <span class="jp-StatusItem"><span class="jp-KernelDot" id="status-dot" aria-hidden="true"></span><span
+            id="kernel-status">Initializing kernel…</span></span>
+        <span class="jp-StatusSep jp-HideSmall" aria-hidden="true">|</span>
+        <span id="active-cell-status" class="jp-StatusItem jp-HideSmall">Cell 0 (Markdown)</span>
+      </div>
+      <div class="jp-StatusRight">
+        <span class="jp-StatusItem jp-HideMobile">vatim.ipynb</span>
+        <span class="jp-StatusSep jp-HideMobile" aria-hidden="true">|</span>
+        <span class="jp-StatusItem jp-HideSmall">Asia/Ho_Chi_Minh</span>
+        <span class="jp-StatusSep jp-HideSmall" aria-hidden="true">|</span>
+        <span class="jp-StatusItem"># TODO: make a lovely memory together.</span>
+      </div>
+    </footer>
+  </div>
+  <p id="status" class="sr-only" role="status" aria-live="polite"></p>
+</body>
+
+</html>

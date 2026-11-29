@@ -1,4 +1,4 @@
-# us.ipynb — Design Specification
+# vatim.ipynb — Design Specification
 
 > An experiment with no control group, just the two of us.
 
@@ -15,14 +15,14 @@ Build a personal, playful date invitation for a Data Science student. The experi
 ## 2. Approved decisions and configurable details
 
 | Item | Decision |
-|---|---|
-| Visual concept | Jupyter Notebook + Catppuccin Latte |
-| Layout | Continuous notebook; one scrolling document, progressive cell reveal |
-| Project name | `us.ipynb` (working name) |
-| Notebook title | `our_date.ipynb` |
+| --- | --- |
+| Visual concept | Authentic JupyterLab workspace + Catppuccin Latte (90% IDE, 10% subtle personalization) |
+| Layout | JupyterLab application shell (menu bar, activity bar, collapsible file browser, document tabs, toolbar, scrollable notebook workspace, bottom status bar) with progressive cell reveal |
+| Project name | `vatim.ipynb` |
+| Notebook title | `vatim.ipynb` |
 | Language | English |
-| Technology | Vanilla HTML, CSS, JavaScript; static JSON |
-| Hosting | GitHub Pages; no build step, server, database, or API |
+| Technology | Vanilla HTML, CSS, ES Modules, static JSON, locally hosted `sql.js` (SQLite WASM) & CodeMirror 6 (`vendor/`) |
+| Hosting | GitHub Pages; no runtime Node.js, server, external database, or build step required at deploy time |
 | Selection order | Restaurant → Cafe → Activity → Date |
 | Final action | Confirm date, then share/copy itinerary |
 
@@ -30,29 +30,30 @@ Actual venue names, images, activities, personal names, availability, and any pr
 
 ## 3. Experience and information architecture
 
-One URL, one HTML document. No separate routes, navigation sidebar, login, dashboard, or multi-page wizard. Earlier cells remain visible and editable after later cells unlock.
+One URL, one HTML document inside an authentic JupyterLab-inspired application shell. No separate routes, login, dashboard, or multi-page wizard. Earlier cells remain visible and editable after later cells unlock.
 
 ```text
-Notebook header / kernel status
-    ↓
-Markdown cell: Introduction + Let's go
-    ↓
-In [1]: Restaurant SQL → selection → Run cell → Out [1]
-    ↓
-In [2]: Cafe SQL → selection → Run cell → Out [2]
-    ↓
-In [3]: Activity SQL → selection → Run cell → Out [3]
-    ↓
-In [4]: Calendar SQL → date picker → Run cell → Out [4]
-    ↓
-In [5]: Pandas itinerary → Out [5]
-    ↓
-Markdown cell: Conclusion + confirmation / share
+Top Menu Bar (File, View, Run, Kernel, Help)
+    ├── Left Activity Bar (Files, Running Kernels, Table of Contents)
+    ├── Collapsible File Browser (/vatim.ipynb/: data/, vatim.ipynb, README.md)
+    └── Main Document Area
+          ├── Tab Bar (vatim.ipynb + optional read-only file previews) + Python 3 (ipykernel)
+          ├── Notebook Toolbar (Sidebar toggle, Run, Restart, Cell Type, Progress)
+          └── Scrollable Notebook Workspace
+                ├── Markdown Cell: Introduction (Welcome to Exploratory Date Analysis) + Let's go
+                ├── [0]: Environment Setup (real SQLite WASM ingestion counts & init ms)
+                ├── [n]: %%sql Restaurant exploration (CodeMirror 6) → SQLite output → Confirm choice
+                ├── [n]: %%sql Cafe exploration (CodeMirror 6) → SQLite output / Maybe another day → Confirm
+                ├── [n]: %%sql Activity exploration (CodeMirror 6) → SQLite output / Maybe another day → Confirm
+                ├── [n]: %%sql Calendar exploration (CodeMirror 6) → SQLite output / Date picker → Confirm
+                ├── [5]: Pandas itinerary summary → Out [5] DataFrame
+                └── Markdown Cell: Conclusion + confirmation / share
+Bottom Status Bar (Kernel idle/busy, active cell indicator, timezone)
 ```
 
 ### 3.1 Opening
 
-Show a clean notebook header with a notebook icon, `our_date.ipynb`, a small `Python 3` kernel indicator, and a progress indicator (`0 / 4 cells completed`). The opening Markdown cell should read:
+Render the opening inside an authentic **Markdown cell** (aligned on the same left gutter rail as code cells), accompanied by the JupyterLab shell header, tab bar (`vatim.ipynb`), `Python 3 (ipykernel)` indicator, and toolbar progress (`0 / 4 cells completed`). The opening Markdown cell reads:
 
 ```markdown
 # Finding our perfect date ♡
@@ -70,23 +71,24 @@ Primary button: `Let's go →`. On activation, reveal cell 1 and scroll gently t
 ### 3.2 Four selection cells
 
 | Cell | Markdown heading | Table | Filter column | Input |
-|---|---|---|---|---|
-| 1 | Where shall we eat? | `tb_hcmc_restaurant` | `name` | Restaurant cards |
-| 2 | A little coffee break? | `tb_hcmc_cafe` | `name` | Cafe cards |
-| 3 | What's our next adventure? | `tb_post_activities` | `name` | Activity cards |
+| --- | --- | --- | --- | --- |
+| 1 | Where shall we eat? | `tb_hcmc_restaurant` | `name` | DataFrame Explorer (searchable table) |
+| 2 | A little coffee break? | `tb_hcmc_cafe` | `name` | DataFrame Explorer (searchable table) |
+| 3 | What's our next adventure? | `tb_post_activities` | `name` | DataFrame Explorer (searchable table) |
 | 4 | When are you free? | `dim_calendar` | `date_value` | Calendar date |
 
 Each cell contains, in this order:
 
 1. Short Markdown heading and one friendly sentence.
-2. Notebook input gutter (`In [ ]:`) and syntax-highlighted SQL block.
-3. Option cards or calendar picker, as the query parameter input.
+2. Notebook input gutter (`[ ]:`) and syntax-highlighted `%%sql` block.
+3. DataFrame Explorer table or calendar picker, as the query parameter input.
 4. `Run cell` button, disabled until a valid selection exists.
 5. Output region, hidden until execution succeeds.
 
 Restaurant example before selection:
 
 ```sql
+%%sql
 SELECT *
 FROM tb_hcmc_restaurant
 WHERE name = :selected_restaurant;
@@ -95,14 +97,16 @@ WHERE name = :selected_restaurant;
 After selecting an illustrative option:
 
 ```sql
+%%sql
 SELECT *
 FROM tb_hcmc_restaurant
 WHERE name = 'Sample restaurant';
 ```
 
-Use equivalent parameter names for cafe and activity. Calendar example:
+Use equivalent parameter names and `%%sql` magic prefix for cafe and activity. Calendar example:
 
 ```sql
+%%sql
 SELECT *
 FROM dim_calendar
 WHERE date_value = DATE 'YYYY-MM-DD';
@@ -110,24 +114,25 @@ WHERE date_value = DATE 'YYYY-MM-DD';
 
 Before selection use `:selected_date`, not an invalid date literal. When chosen, replace it with a valid ANSI/Oracle-style date literal. Escape apostrophes in displayed SQL strings by doubling them. Render all dynamic values as text, never untrusted HTML. SQL is illustrative only; no query is sent to a database.
 
-Selection cards: optional image, name, short description, optional district/address and price note (only supplied data). Display two columns where space permits and one column on narrow screens. Use single-select radio semantics, a visible selected border/check, and a full-card click target. Include a clear empty-data state rather than a broken screen. Use stable IDs for state, not names.
+DataFrame Explorer selection table: compact single-select Pandas-style table with name search (case- and Vietnamese-diacritic-insensitive), reliable metadata location filter (rendered only when district/address metadata exists), live matching count (`Showing X of Y`), highlighted selected row, full-row click + native radio keyboard semantics, optional thumbnail with fallback, preserved selection when filtered out, and an explicit empty-results reset state. Include a clear empty-data state rather than a broken screen. Use stable IDs for state, not names.
 
 Calendar: native date input or accessible calendar control; disallow dates earlier than the current local calendar day in `Asia/Ho_Chi_Minh`. Store `YYYY-MM-DD` without UTC conversion. Show a human-readable date in the output. No assumption that the recipient is actually free; this is her proposed date.
 
-### 3.3 Execution lifecycle
+### 3.3 Execution lifecycle, read-only SQL engine, and provenance
 
 | State | Gutter | Behavior |
-|---|---|---|
-| Locked | None | Cell not displayed until previous cell succeeds |
-| Awaiting input | `In [ ]:` | Run disabled |
-| Selected | `In [ ]:` | Query updates; run enabled |
-| Running | `In [*]:` | Brief simulated execution; prevent double-clicks |
-| Executed | `In [n]:` | Reveal `Out [n]:`, selected record, `1 row selected.` |
-| Edited | `In [ ]:` | Previous output cleared; rerun required |
+| --- | --- | --- |
+| Locked | None | Stage not displayed until previous stage has a confirmed choice |
+| Ready | `[ ]:` | CodeMirror 6 SQL editor ready (`Shift+Enter` / `Ctrl+Enter` / `Run SQL`) |
+| Executing | `[*]:` | Running inside isolated SQLite WASM Web Worker with 2000 ms timeout |
+| Executed | `[n]:` | Global execution counter increments; Pandas-style result table or error rendered |
 
-On selection, update the SQL immediately (optional short typing effect). On run, simulate a 350–650 ms execution delay, then reveal the output and the next cell. Use actual measured UI elapsed time if showing duration, clearly presented as simulated execution, not database latency. Scroll once after the next cell renders, unless reduced motion is requested. Keep the executed cells visible above. The output should resemble a small result grid or a compact venue card, not a second selection screen.
-
-Execution labels use fixed pedagogical cell numbers 1–5, rather than reproducing Jupyter's global execution counter on reruns. This is an intentional simplification.
+- **SQLite WASM engine (`sql.js`)**: Static JSON datasets (`restaurants.json`, `cafes.json`, `activities.json`) and dynamically generated `dim_calendar` + `tb_secret` are ingested via parameterized statements into an in-memory SQLite database, then exported as an immutable canonical snapshot (`canonicalBytes`).
+- **Multi-layer read-only enforcement**:
+  1. **AST Pre-check (`analyzeReadOnlySql`)**: Parses SQL with Lezer's SQLite grammar (`@codemirror/lang-sql`) to reject writes (`INSERT`, `UPDATE`, `DELETE`, `REPLACE`, `UPSERT`), DDL (`CREATE`, `DROP`, `ALTER`), `ATTACH`/`DETACH`, `VACUUM`/`REINDEX`/`ANALYZE`, transaction controls, and mutable/restricted `PRAGMA` statements while allowing comments, string literals, `SELECT`, `WITH` CTEs, `EXPLAIN`, and read-only `PRAGMA table_info`/`table_list`.
+  2. **Isolated execution & SQLite guards**: Each query clones a fresh `new SQL.Database(canonicalBytes)`, sets `PRAGMA query_only = ON; PRAGMA trusted_schema = OFF;`, attaches `db.updateHook(...)`, enforces a bounded row limit (default 50, configurable), and runs inside a Web Worker (`js/sql-worker.js`) with hard timeout cancellation (`worker.terminate()`).
+- **Selection vs. query execution**: Running exploratory SQL never overwrites a previously confirmed stage selection. Only rows with unambiguous canonical `id` (or valid `date_value` in Stage 4) querying the current stage's table (excluding aggregates, literal-only rows, cross-stage tables, and ambiguous multi-`id` joins) are eligible for direct confirmation, alongside the optional DataFrame Explorer fallback and `Maybe another day` skip buttons on Cafe/Activity.
+- **Restart Kernel vs. Reset Date Plan**: Restarting the kernel rebuilds the SQLite WASM database from canonical data and clears transient outputs/execution counters while preserving confirmed selections and edited SQL; resetting the date plan clears everything back to Stage 1 and clears `localStorage` (`vatim_session_v1`).
 
 ### 3.4 Editing and state consistency
 
@@ -150,7 +155,7 @@ our_date = pd.DataFrame([{
     "cafe": cafe,
     "activity": activity,
     "date": selected_date,
-    "with": "You ♡"
+    "with": "You"
 }])
 
 display(our_date)
@@ -171,7 +176,7 @@ Further research is required, preferably in person. ♡
 Primary action: `It's a date ♡`. This marks the local itinerary confirmed. Then show `Copy our date plan` and, when supported, `Share our date plan` via the Web Share API. Include a readable text fallback if clipboard/share is unavailable or rejected. Example payload:
 
 ```text
-It's a date! ♡
+Let's gooooo
 Restaurant: ...
 Cafe: ...
 Activity: ...
@@ -209,19 +214,18 @@ Use CSS custom properties as a single source of truth.
 }
 ```
 
-Base background, white or mantle notebook cells, restrained lavender accent, mauve SQL keywords, blue identifiers, green string values, muted output labels. Use dark text or a darker accessible accent for small text and buttons; do not assume every palette token passes contrast against white. Ensure at least WCAG AA contrast for normal text and focus indicators. Pink is decorative, not a dominant fill. No neon, heavy gradients, glassmorphism, dark theme or excessive hearts.
+Base background, distinct Catppuccin Latte application chrome (`--crust` menu bar, activity bar, status bar; `--mantle` collapsible sidebar and inactive tabs; `--paper` active tab, toolbar, notebook canvas, and output areas; `--base` rectangular code input cells with thin `--surface0` borders). Use `--blue` (`#1e66f5`) for active cell vertical collapser bars and input `[...]` prompts, `--red` (`#d20f39`) for output `[...]` prompts, `--mauve` for SQL/Python keywords, `--blue` for identifiers, accessible green for string values, and burnt peach for `%%sql` cell magic. Ensure at least WCAG AA contrast for normal text and focus indicators. Pink/rosewater is reserved solely for subtle 10% romantic accents (confirmation state). No neon, heavy gradients, glassmorphism, dark theme, oversized hero cards, or excessive hearts.
 
 ### 4.2 Typography and layout
 
 - UI/Markdown: Inter, system sans-serif fallback.
 - Code/output: JetBrains Mono, system monospace fallback.
-- Heading: 28–36 px desktop, 24–30 px mobile; body 15–16 px; code 13–14 px.
-- Notebook max width 860 px; centered; mobile padding 16 px, desktop 32 px.
-- Spacing scale: 4, 8, 12, 16, 24, 32, 48 px.
-- Notebook gutter about 72 px on desktop; move execution label above code on small screens.
-- Thin neutral borders, minimal shadows, modest corner radii.
-- Compact sticky header is acceptable if it does not cover content or focus targets; use scroll-margin.
-- Code blocks and DataFrame may scroll horizontally within their own container; the document must not overflow horizontally.
+- Heading: compact Markdown H1 (`22px` desktop, `19px` mobile); cell H2 (`16px`); body `14px`; code `13px`.
+- Notebook max width `960px` inside the main work area; compact IDE spacing and `2–3px` border radii.
+- Notebook gutter `64px` right-aligned on desktop; execution prompt stacks cleanly above code on small screens (`<= 600px`).
+- Active cell indicator: `6px` vertical left collapser bar (`--blue` when active, subtle hover highlight when inactive).
+- Responsive shell: desktop (`> 840px`) displays activity bar + collapsible file browser (`vatim.ipynb`, `data/`, `README.md`), running kernels, and outline; mobile (`<= 840px`) hides the expanded file browser by default behind an accessible sidebar toggle (`#toggle-sidebar`) drawer and simplifies non-essential toolbar/status items.
+- Code blocks and Pandas-style output tables may scroll horizontally within their own container; the document must not overflow horizontally.
 - Use locally hosted fonts if supplied and licensed, otherwise system fallbacks. No mandatory CDN dependencies.
 
 ### 4.3 Visual character and motion
@@ -239,7 +243,7 @@ Use semantic headings, buttons, fieldsets, legends, native radios, visible focus
 ### 5.1 Suggested repository
 
 ```text
-us.ipynb/
+vatim.ipynb/
 ├── index.html
 ├── DESIGN.md
 ├── README.md
@@ -288,7 +292,7 @@ Required: unique nonempty string `id`, nonempty `name`. All other fields optiona
 
 ```json
 {
-  "notebookName": "our_date.ipynb",
+  "notebookName": "vatim.ipynb",
   "title": "Finding our perfect date ♡",
   "timezone": "Asia/Ho_Chi_Minh",
   "recipientName": null,
@@ -335,7 +339,7 @@ Open `http://localhost:8000` in the Windows browser. No virtual environment or d
 ## 7. Acceptance criteria and validation
 
 | ID | Scenario | Expected behavior |
-|---|---|---|
+| --- | --- | --- |
 | F01 | Fresh load | Introduction only; progress 0/4; no console error |
 | F02 | Let's go | Cell 1 revealed; later cells locked |
 | F03 | Select venue | SQL updates with selected name; no execution yet |
@@ -353,6 +357,12 @@ Open `http://localhost:8000` in the Windows browser. No virtual environment or d
 | F15 | Keyboard/reduced motion | Full flow usable; motion preference respected |
 | F16 | GitHub Pages subpath | All assets and datasets load via relative paths |
 | F17 | Decline/postpone | Friendly response; no pressure; return possible |
+| V01 | JupyterLab application shell | Compact menu bar, activity bar, collapsible virtual file browser (`vatim.ipynb`, `data/`, `README.md`), document tab bar, toolbar, and status bar |
+| V02 | Authentic cell indicators & `%%sql` | `[ ]:`, `[*]:`, `[n]:` prompts, `6px` active cell collapser bar, `%%sql` magic prefix, and compact Pandas-style output tables |
+| V03 | Mobile drawer & zero overflow | File browser hidden by default below `840px`, accessible sidebar toggle, simplified toolbar, comfortable touch targets, no document horizontal overflow |
+| V04 | DataFrame Explorer & readiness | Searchable DataFrame selection table with matching counts, preserved selections during filtering, empty-results reset, and separated schema vs. mixed readiness validation |
+| S01 | Real SQLite WASM & CodeMirror 6 | `sql.js` Web Worker ingests datasets + `dim_calendar` + `tb_secret`; CodeMirror 6 provides SQLite highlighting, schema autocomplete, and `Shift+Enter`/`Ctrl+Enter` |
+| S02 | Read-only isolation & provenance | Writes/DDL/`PRAGMA query_only = OFF` rejected by AST + SQLite isolation; aggregates/literals/cross-stage results cannot confirm canonical itinerary entries |
 
 Use browser testing for the complete flow. If Playwright is available, automate the happy path, earlier-cell edit, reset race, invalid date, and mobile overflow checks. Otherwise document manual evidence and any untested scenarios honestly. Do not claim tests passed unless actually run. Avoid installing a large dependency tree solely for the invitation; test tooling may be optional and separate from runtime.
 
@@ -370,7 +380,7 @@ Use browser testing for the complete flow. If Playwright is available, automate 
 
 ## 9. Out of scope
 
-Real SQL engine or Python kernel; ML model; authentication; server-side RSVP; automatic venue booking; live restaurant search; maps; payment; complex routing; custom domain; background music; analytics; framework migration. Any of these may be considered separately only after the core notebook feels right.
+Real Python kernel; ML model; authentication; server-side RSVP; automatic venue booking; live restaurant search; maps; payment; complex routing; custom domain; background music; analytics; frontend framework migration.
 
 ## 10. Definition of done
 

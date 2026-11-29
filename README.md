@@ -1,98 +1,75 @@
-# us.ipynb
+# vatim.ipynb (`vatim.ipynb`)
 
-A gentle, Jupyter-inspired date invitation in Catppuccin Latte. Four simulated SQL cells build a one-row Pandas-style itinerary. Vanilla HTML, CSS, ES modules and static JSON; no build step, runtime dependencies, backend, tracking or external requests.
+A JupyterLab-inspired interactive SQL date invitation in Catppuccin Latte, powered by in-browser SQLite WebAssembly (`sql.js`) and CodeMirror 6. Built as a 100% static website for GitHub Pages with no backend, external APIs, or runtime build step.
 
 ## Local preview
 
-From this directory, run:
+Serve the repository over HTTP from the project root:
 
 ```sh
 python3 -m http.server 8000
 ```
 
-Open http://localhost:8000 in your browser (including a Windows browser when serving from WSL). Stop with Ctrl+C. Serve over HTTP; opening `index.html` directly with `file://` will not reliably load modules and JSON.
+Open `http://localhost:8000` in your browser (including a Windows browser when serving from WSL). Serve over HTTP rather than `file://` so ES modules, Web Workers, WebAssembly, and JSON datasets load properly.
+
+## Architecture & dependencies
+
+Runtime browser assets are pre-packaged in `vendor/` so GitHub Pages serves everything statically with zero runtime Node.js or build step:
+
+- **SQL engine (`sql.js` WASM in a Web Worker)**: [js/sql-worker.js](file:///home/trietle/projects/invitation/js/sql-worker.js) loads `vendor/sqljs/sql-wasm-browser-esm.js` + `sql-wasm-browser.wasm`, ingests the JSON datasets via parameterized statements in [js/sql-engine.js](file:///home/trietle/projects/invitation/js/sql-engine.js), and runs every query against an isolated snapshot copy of the canonical database.
+- **SQL editor (CodeMirror 6)**: [js/editor.js](file:///home/trietle/projects/invitation/js/editor.js) uses local ESM modules in `vendor/codemirror/` for Catppuccin Latte SQL highlighting, line numbers, active-line gutter, bracket matching, `Shift+Enter` / `Ctrl+Enter` execution, and live schema autocomplete.
+- **Development-only vendor sync**: If you update `package.json` dependencies locally (`npm install`), regenerate `vendor/` static assets and `vendor/LICENSES.txt` with:
+
+```sh
+npm run build:vendor
+```
+
+## Database schema overview
+
+All tables are initialized client-side in an in-memory SQLite database:
+
+- `tb_hcmc_restaurant(id, name, description, district, address, price_note)` — 86 records from `data/restaurants.json`
+- `tb_hcmc_cafe(id, name, description, district, address, price_note)` — records from `data/cafes.json`
+- `tb_post_activities(id, name, description, district, address, price_note)` — records from `data/activities.json`
+- `dim_calendar(date_value, day_name, month_name, is_weekend, label)` — 60 upcoming calendar days generated dynamically from today in `Asia/Ho_Chi_Minh`
+- `tb_secret(id, message)` — discoverable read-only Easter egg table (excluded from itinerary confirmation)
+
+## Supported SQL & read-only enforcement
+
+- **Supported**: `SELECT`, `WHERE`, `LIKE`, `DISTINCT`, `ORDER BY`, `LIMIT` / `OFFSET`, `GROUP BY` / `HAVING`, aggregates (`COUNT`, `SUM`, `AVG`, `MIN`, `MAX`), `JOIN`, `WITH` CTEs, subqueries, `EXPLAIN`, and read-only schema inspection (`PRAGMA table_info(...)`, `sqlite_schema`). A leading `%%sql` cell magic line is displayed as a Jupyter convention and stripped prior to SQLite compilation.
+- **Read-only isolation**:
+  1. Lezer SQLite AST inspection (`analyzeReadOnlySql` in [js/state.js](file:///home/trietle/projects/invitation/js/state.js)) rejects writes, DDL, `ATTACH`/`DETACH`, transaction statements, and mutable/restricted `PRAGMA` commands (such as `PRAGMA query_only = OFF`) while leaving string literals and comments intact.
+  2. Each query runs in a Web Worker against a fresh `new SQL.Database(canonicalBytes)` clone with `PRAGMA query_only = ON`, `PRAGMA trusted_schema = OFF`, and `updateHook` mutation detection.
+  3. Queries exceeding 2000 ms are terminated (`worker.terminate()`) and the worker respawns cleanly; displayed output rows are capped by the toolbar `Limit` selector (default 50).
 
 ## Customize before sharing
 
-The shipped records are **illustrative placeholders**, not verified venues or bookings. Replace `data/restaurants.json`, `data/cafes.json` and `data/activities.json` with owner-supplied choices. Each file is an array:
+`data/restaurants.json` currently contains 86 real restaurants (`restaurants-01`–`restaurants-86`), while `data/cafes.json` and `data/activities.json` still contain **illustrative placeholders**.
 
-```json
-[
-  {
-    "id": "restaurant-01",
-    "name": "Your supplied venue name",
-    "description": "Your supplied description",
-    "image": null,
-    "imageAlt": "",
-    "district": null,
-    "address": null,
-    "priceNote": null,
-    "url": null
-  }
-]
-```
+- Replace remaining sample records in `data/cafes.json` and `data/activities.json` with real entries (`id` nonempty & unique, `name` nonempty; optional `description`, `image`, `imageAlt`, `district`, `address`, `priceNote`, `url`).
+- Keep `timezone` as `Asia/Ho_Chi_Minh` in `data/config.json`. Once all datasets contain real choices, set `sampleData` to `false` to hide the preview badge.
+- Restarting the kernel (`↻ Restart`) rebuilds SQLite from canonical data and clears transient outputs while preserving confirmed choices; `Reset` clears the entire date plan and `localStorage` (`vatim_session_v1`).
 
-IDs must be nonempty, unique within each dataset and stable when names change. Names are required; other fields are optional strings or null. An empty dataset displays an explanation and prevents continuing. Invalid JSON, duplicate IDs or invalid metadata show the load error with retry. Apostrophes and HTML-like names are rendered literally; SQL apostrophes are doubled.
+## GitHub Pages deployment
 
-Optional images must be supplied/licensed local files. Use a project-relative path such as `./assets/images/cafe.jpg` and useful `imageAlt` text. Missing images display a neutral placeholder; external images are intentionally not loaded. Missing image fields produce cards with a small neutral icon. Optional `url` is reserved for future use and is not rendered or followed.
-
-Edit `data/config.json` to change the notebook name/title. Keep `timezone` as `Asia/Ho_Chi_Minh`: proposed dates are validated against that local calendar day, without converting stored dates to UTC. After replacing all sample records, set `sampleData` to `false` to remove the preview banner. Names in config are reserved and unused; no personal details have been invented. Remember that GitHub Pages and its repository may be public: do not add private addresses or sensitive personal information.
-
-## Behavior
-
-Start the notebook, choose one option per cell and run each cell. Execution is simulated for about 450 ms; measured UI time is labeled as simulated. All prior cells stay editable. Editing clears that cell's output and every later execution, hides downstream cells, and invalidates confirmation. Later selections remain as drafts and must be rerun. Progress counts consecutive completed cells.
-
-Restart clears the session; a confirmation appears if cells have executed or are running. Pending executions cannot restore reset results. No browser storage is used: refresh starts over. Dates are proposed availability, not reservations.
-
-Confirming is local to this visit. Copy or explicitly share the itinerary to send it to someone. The site never automatically notifies the sender. Clipboard and Web Share availability depend on browser, permissions and secure context (HTTPS or localhost). If copying/sharing fails, readable selectable itinerary text appears. Web Share is offered only when supported.
-
-## GitHub Pages
-
-With explicit owner approval, commit and push these files to the chosen repository. In repository **Settings → Pages**, choose **Deploy from a branch**, the desired branch (usually `main`), and **/ (root)**. `.nojekyll` bypasses Jekyll; no workflow/build is needed. Open the actual published URL, including `/repository-name/` for project Pages. All site assets and JSON use relative paths. Repeat the browser checklist at that URL. No publishing or repository changes have been performed by this implementation.
+Commit and push with explicit owner approval, then enable **Settings → Pages → Deploy from a branch** (`main`, `/ (root)`). `.nojekyll` disables Jekyll processing, and all `data/`, `js/`, `css/`, and `vendor/` paths are relative so project Pages subpaths work without a build step.
 
 ## Validation
 
-Run the dependency-free state/data tests with Node 22+:
+Run the state, readiness, SQLite engine, read-only policy, provenance, and timeout/cancellation tests with Node 22+:
 
 ```sh
 node tests/state.test.mjs
 ```
 
-Eight tests passed in the implementation environment, covering consecutive progress, upstream invalidation, retained drafts, date boundaries, timezone day calculation, schema/duplicate rejection, unusual strings and shipped sample data. JavaScript syntax checks also passed.
-
-An optional Playwright browser acceptance script is provided. If Playwright is already available to Node:
+Optional Playwright browser acceptance checks (requires `playwright` / `PLAYWRIGHT_MODULE` and Chromium):
 
 ```sh
 node tests/browser.mjs
 ```
 
-Alternatively set `PLAYWRIGHT_MODULE` to an existing absolute `playwright-core/index.mjs` path. The matching Chromium browser must already be installed. The script serves files through request interception at a simulated repository subpath, so no HTTP server is required. It checks progression, final table, edits, retained choices, reset race, invalid dates, copy rejection, retry, literal unsafe strings, image fallback, and document overflow at 320, 375, 390, 768 and 1440 px. Tooling is optional and is not shipped as a runtime dependency.
+## Known limitations
 
-**Browser results remain unverified:** this restricted execution environment denied both local HTTP socket creation and Chromium startup (`Operation not permitted`). The browser script was syntax-checked but could not execute. No visual, touch, screen-reader or browser acceptance pass is claimed.
-
-Complete this manual checklist in a permitted browser before sharing:
-
-| Design criteria | Check |
-| --- | --- |
-| F01–F05 | Fresh load shows intro and 0/4; start reveals only cell 1; SQL updates on selection; run is disabled without input; rapid clicks yield one output. |
-| F06–F07 | Complete all four; verify each DataFrame value; confirm then edit an earlier cell and verify later outputs/confirmation disappear, drafts remain and require reruns. |
-| F08 | Reject yesterday, accept today/future, verify date stays unchanged in SQL, output and copied plan. |
-| F09–F10 | Confirm locally; copy and share from a secure context; deny permissions/cancel share and verify selectable fallback. |
-| F11 | Start running a cell, restart immediately, accept prompt; no old output returns. Also test editing an earlier cell during another execution. |
-| F12–F13 | Break JSON and retry after repair; try empty datasets, duplicate IDs, a missing image and a name containing an apostrophe and HTML. |
-| F14 | Check all five specified widths; only code/table containers may scroll horizontally. |
-| F15 | Complete with Tab, arrow keys, Space/Enter and native date input; inspect visible focus and announcements; enable reduced motion and verify no reveal/scroll animation. |
-| F16 | Test from the actual GitHub Pages repository subpath. |
-| F17 | Postpone and return; verify friendly message and return focus. |
-
-## Files
-
-- `index.html`: semantic notebook shell and opening.
-- `css/styles.css`: Latte tokens, responsive layout, focus and reduced motion.
-- `js/state.js`: state, invalidation, date and dataset validation.
-- `js/app.js`: data loading, DOM rendering, execution and sharing.
-- `data/*.json`: editable config and sample choices.
-- `tests/`: state/data tests and optional browser acceptance checks.
-- `DESIGN.md`: primary product and acceptance specification, unchanged.
-
-System fonts are used; no font download is required. The MVP deliberately has no real SQL/Python execution, persistence, booking or automatic RSVP delivery.
+- Python execution in Cell 5 (`our_date`) is illustrative only; final output is rendered directly from confirmed canonical records.
+- No server-side RSVP delivery: confirming is local, and the recipient must explicitly copy or share the generated itinerary.
+- In restricted environments without Playwright/Chromium, browser-level UI checks in [tests/browser.mjs](file:///home/trietle/projects/invitation/tests/browser.mjs) remain unexecuted.

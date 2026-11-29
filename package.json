@@ -1,0 +1,30 @@
+{
+  "name": "invitation",
+  "version": "1.0.0",
+  "description": "A gentle, Jupyter-inspired date invitation in Catppuccin Latte. Four simulated SQL cells build a one-row Pandas-style itinerary. Vanilla HTML, CSS, ES modules and static JSON; no build step, runtime dependencies, backend, tracking or external requests.",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "build:vendor": "node scripts/build-vendor.mjs",
+    "test": "node tests/state.test.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/trietle243/invitation.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/trietle243/invitation/issues"
+  },
+  "homepage": "https://github.com/trietle243/invitation#readme",
+  "dependencies": {
+    "@codemirror/lang-sql": "^6.10.0",
+    "codemirror": "^6.0.2",
+    "sql.js": "^1.17.0"
+  }
+}

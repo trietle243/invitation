@@ -1,8 +1,8 @@
 [
   {
     "id": "activities-01",
-    "name": "Sample activity \u2014 gallery wander",
-    "description": "Illustrative placeholder; replace before sharing.",
+    "name": "Fight",
+    "description": "Practice đòn số  3 and đòn số 4.",
     "image": null,
     "imageAlt": "",
     "district": null,
@@ -12,8 +12,19 @@
   },
   {
     "id": "activities-02",
-    "name": "Sample activity \u2014 sunset stroll",
-    "description": "Illustrative placeholder; replace before sharing.",
+    "name": "Study",
+    "description": "We could go study together. I know you need to study for your exam (me too).",
+    "image": null,
+    "imageAlt": "",
+    "district": null,
+    "address": null,
+    "priceNote": null,
+    "url": null
+  },
+  {
+    "id": "activities-03",
+    "name": "Haven't thought of that yet, but just tell me what you want to do.",
+    "description": "Anything you want.",
     "image": null,
     "imageAlt": "",
     "district": null,
